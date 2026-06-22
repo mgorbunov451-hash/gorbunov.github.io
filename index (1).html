@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Квадратные функции — Математический проект</title>
+<style>
+  :root {
+    --navy: #0D1B2A;
+    --teal: #0A7C8C;
+    --teal2: #14A0B0;
+    --gold: #F4A826;
+    --light: #E8F4F6;
+    --dark: #1E293B;
+    --gray: #64748B;
+    --white: #FFFFFF;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--white);
+    color: var(--dark);
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--navy);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.9rem 2.5rem;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+  }
+  .nav-logo { color: var(--white); font-size: 1.15rem; font-weight: 700; letter-spacing: 0.04em; }
+  .nav-logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    color: rgba(255,255,255,0.75); text-decoration: none; font-size: 0.9rem;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--teal2); }
+
+  /* HERO */
+  .hero {
+    background: var(--navy);
+    min-height: 88vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-circle {
+    position: absolute; border-radius: 50%;
+    background: var(--teal); opacity: 0.12;
+  }
+  .hero-circle.c1 { width: 500px; height: 500px; top: -120px; right: -120px; }
+  .hero-circle.c2 { width: 300px; height: 300px; bottom: -80px; left: -80px; }
+  .hero-content { position: relative; z-index: 2; max-width: 750px; }
+  .hero-badge {
+    display: inline-block; background: var(--teal); color: var(--white);
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.3rem 1rem; border-radius: 99px; margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    color: var(--white); font-weight: 800; line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+  .hero h1 em { color: var(--gold); font-style: normal; }
+  .hero-formula {
+    font-size: clamp(1.6rem, 3.5vw, 2.6rem);
+    color: var(--teal2); font-style: italic; margin: 1.2rem 0;
+    font-family: Georgia, serif;
+  }
+  .hero p {
+    color: rgba(255,255,255,0.7); font-size: 1.05rem; max-width: 550px; margin: 0 auto 2rem;
+  }
+  .hero-cta {
+    display: inline-block; background: var(--gold); color: var(--navy);
+    font-weight: 700; font-size: 0.95rem; text-decoration: none;
+    padding: 0.85rem 2.2rem; border-radius: 8px;
+    transition: background .2s, transform .15s;
+  }
+  .hero-cta:hover { background: #e09618; transform: translateY(-2px); }
+
+  /* SECTION COMMON */
+  section { padding: 5rem 2rem; }
+  .container { max-width: 1050px; margin: 0 auto; }
+  .section-label {
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--teal); margin-bottom: 0.5rem;
+  }
+  .section-title {
+    font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 800;
+    color: var(--navy); margin-bottom: 0.8rem;
+  }
+  .section-sub { color: var(--gray); max-width: 560px; margin-bottom: 3rem; font-size: 1rem; }
+
+  /* THEORY GRID */
+  #theory { background: var(--light); }
+  .theory-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.4rem; }
+  .theory-card {
+    background: var(--white); border-radius: 14px; padding: 1.6rem;
+    box-shadow: 0 4px 20px rgba(13,27,42,0.08);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .theory-card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(13,27,42,0.13); }
+  .card-icon {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: var(--teal); display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; margin-bottom: 1rem; color: var(--white);
+  }
+  .theory-card h3 { font-size: 1rem; font-weight: 700; color: var(--navy); margin-bottom: 0.4rem; }
+  .theory-card p { font-size: 0.9rem; color: var(--gray); }
+  .formula-chip {
+    display: inline-block; background: var(--navy); color: var(--teal2);
+    font-size: 0.88rem; font-style: italic; padding: 0.25rem 0.75rem;
+    border-radius: 6px; margin-top: 0.7rem; font-family: Georgia, serif;
+  }
+
+  /* INTERACTIVE GRAPH */
+  #graph { background: var(--white); }
+  .graph-wrapper {
+    display: grid; grid-template-columns: 1fr 300px; gap: 2rem; align-items: start;
+  }
+  @media (max-width: 700px) { .graph-wrapper { grid-template-columns: 1fr; } }
+  canvas#parabola {
+    width: 100%; border-radius: 14px;
+    background: var(--light); box-shadow: 0 4px 20px rgba(13,27,42,0.08);
+  }
+  .controls { display: flex; flex-direction: column; gap: 1.2rem; }
+  .control-group label {
+    display: flex; justify-content: space-between;
+    font-size: 0.85rem; font-weight: 600; color: var(--navy); margin-bottom: 0.4rem;
+  }
+  .control-group label span { color: var(--teal); font-weight: 700; }
+  input[type=range] {
+    -webkit-appearance: none; width: 100%; height: 5px;
+    background: var(--light); border-radius: 3px; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px;
+    background: var(--teal); border-radius: 50%; cursor: pointer;
+  }
+  .vertex-info {
+    background: var(--navy); border-radius: 10px; padding: 1rem 1.2rem;
+    color: var(--white); font-size: 0.88rem;
+  }
+  .vertex-info strong { color: var(--gold); }
+  .vi-row { margin-bottom: 0.3rem; }
+
+  /* APPLICATIONS */
+  #applications { background: var(--light); }
+  .apps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8rem; }
+  @media (max-width: 650px) { .apps-grid { grid-template-columns: 1fr; } }
+  .app-card {
+    background: var(--navy); border-radius: 16px; padding: 2rem;
+    color: var(--white);
+  }
+  .app-tag {
+    display: inline-block; background: var(--teal); color: var(--white);
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 0.2rem 0.75rem; border-radius: 99px; margin-bottom: 1rem;
+  }
+  .app-card h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.7rem; color: var(--white); }
+  .app-card p { font-size: 0.9rem; color: rgba(255,255,255,0.72); margin-bottom: 0.8rem; }
+  .app-formula {
+    background: rgba(255,255,255,0.08); border-radius: 8px; padding: 0.6rem 1rem;
+    color: var(--teal2); font-style: italic; font-family: Georgia, serif; font-size: 1rem;
+  }
+  .app-result {
+    margin-top: 0.8rem; color: var(--gold); font-size: 0.88rem; font-weight: 600;
+  }
+
+  /* DISCRIMINANT EXPLAINER */
+  #discriminant { background: var(--white); }
+  .disc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+  @media (max-width: 600px) { .disc-grid { grid-template-columns: 1fr; } }
+  .disc-card {
+    border-radius: 14px; padding: 1.6rem; text-align: center;
+    box-shadow: 0 4px 20px rgba(13,27,42,0.08);
+  }
+  .disc-card.pos { background: #E8F8F5; }
+  .disc-card.zero { background: #FFF8E1; }
+  .disc-card.neg { background: #FDECEA; }
+  .disc-badge {
+    display: inline-block; border-radius: 8px; padding: 0.3rem 0.9rem;
+    font-weight: 700; font-size: 1rem; margin-bottom: 0.8rem;
+  }
+  .pos .disc-badge { background: #0A7C8C; color: white; }
+  .zero .disc-badge { background: #F4A826; color: white; }
+  .neg .disc-badge { background: #e53935; color: white; }
+  .disc-card h3 { font-size: 1rem; font-weight: 700; color: var(--navy); margin-bottom: 0.4rem; }
+  .disc-card p { font-size: 0.88rem; color: var(--gray); }
+  .disc-num { font-size: 2rem; font-weight: 800; margin: 0.5rem 0; }
+  .pos .disc-num { color: var(--teal); }
+  .zero .disc-num { color: var(--gold); }
+  .neg .disc-num { color: #e53935; }
+
+  /* FOOTER */
+  footer {
+    background: var(--navy); color: rgba(255,255,255,0.6);
+    text-align: center; padding: 2rem; font-size: 0.85rem;
+  }
+  footer strong { color: var(--teal2); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">y = <span>ax² + bx + c</span></div>
+  <div class="nav-links">
+    <a href="#theory">Теория</a>
+    <a href="#graph">График</a>
+    <a href="#applications">Применение</a>
+    <a href="#discriminant">Дискриминант</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-circle c1"></div>
+  <div class="hero-circle c2"></div>
+  <div class="hero-content">
+    <div class="hero-badge">Математический проект · 9–10 класс</div>
+    <h1>Квадратные функции:<br><em>от формулы к жизни</em></h1>
+    <div class="hero-formula">y = ax² + bx + c</div>
+    <p>Исследуем свойства параболы, дискриминант и реальные приложения квадратной функции в физике и экономике.</p>
+    <a href="#theory" class="hero-cta">Начать изучение ↓</a>
+  </div>
+</section>
+
+<!-- THEORY -->
+<section id="theory">
+  <div class="container">
+    <div class="section-label">Теория</div>
+    <div class="section-title">Ключевые понятия</div>
+    <p class="section-sub">Всё, что нужно знать о квадратной функции — кратко и понятно.</p>
+    <div class="theory-grid">
+      <div class="theory-card">
+        <div class="card-icon">📐</div>
+        <h3>Стандартная форма</h3>
+        <p>Общий вид квадратной функции. Коэффициент <b>a</b> задаёт форму и направление параболы.</p>
+        <div class="formula-chip">y = ax² + bx + c, a ≠ 0</div>
+      </div>
+      <div class="theory-card">
+        <div class="card-icon">📍</div>
+        <h3>Вершина параболы</h3>
+        <p>Точка минимума (a > 0) или максимума (a < 0). Определяет экстремальное значение функции.</p>
+        <div class="formula-chip">x₀ = −b / (2a)</div>
+      </div>
+      <div class="theory-card">
+        <div class="card-icon">↔️</div>
+        <h3>Ось симметрии</h3>
+        <p>Вертикальная прямая, проходящая через вершину. Парабола симметрична относительно неё.</p>
+        <div class="formula-chip">x = −b / (2a)</div>
+      </div>
+      <div class="theory-card">
+        <div class="card-icon">🔢</div>
+        <h3>Нули функции</h3>
+        <p>Точки пересечения с осью x. Находятся через дискриминант и формулу корней.</p>
+        <div class="formula-chip">x = (−b ± √D) / 2a</div>
+      </div>
+      <div class="theory-card">
+        <div class="card-icon">📊</div>
+        <h3>Область значений</h3>
+        <p>Если a > 0: y ≥ y₀. Если a < 0: y ≤ y₀, где y₀ — значение функции в вершине.</p>
+        <div class="formula-chip">y₀ = c − b²/(4a)</div>
+      </div>
+      <div class="theory-card">
+        <div class="card-icon">🎯</div>
+        <h3>Дискриминант</h3>
+        <p>Определяет количество корней квадратного уравнения. Ключевая характеристика функции.</p>
+        <div class="formula-chip">D = b² − 4ac</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE GRAPH -->
+<section id="graph">
+  <div class="container">
+    <div class="section-label">Интерактив</div>
+    <div class="section-title">Интерактивный график</div>
+    <p class="section-sub">Двигайте ползунки и наблюдайте, как меняется парабола в реальном времени.</p>
+    <div class="graph-wrapper">
+      <canvas id="parabola" width="640" height="440"></canvas>
+      <div class="controls">
+        <div class="control-group">
+          <label>Коэффициент <b>a</b> <span id="val-a">1</span></label>
+          <input type="range" id="sl-a" min="-3" max="3" step="0.1" value="1">
+        </div>
+        <div class="control-group">
+          <label>Коэффициент <b>b</b> <span id="val-b">0</span></label>
+          <input type="range" id="sl-b" min="-8" max="8" step="0.5" value="0">
+        </div>
+        <div class="control-group">
+          <label>Коэффициент <b>c</b> <span id="val-c">0</span></label>
+          <input type="range" id="sl-c" min="-6" max="6" step="0.5" value="0">
+        </div>
+        <div class="vertex-info">
+          <div class="vi-row"><strong>Уравнение:</strong><br><span id="eq-display">y = x²</span></div>
+          <div class="vi-row" style="margin-top:0.6rem"><strong>Вершина:</strong><br><span id="vertex-display">(0, 0)</span></div>
+          <div class="vi-row" style="margin-top:0.6rem"><strong>Дискриминант:</strong><br><span id="disc-display">D = 0</span></div>
+          <div class="vi-row" style="margin-top:0.6rem"><strong>Корней:</strong><br><span id="roots-display">1 корень (x = 0)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APPLICATIONS -->
+<section id="applications">
+  <div class="container">
+    <div class="section-label">Применение</div>
+    <div class="section-title">В реальной жизни</div>
+    <p class="section-sub">Квадратная функция встречается в физике, экономике и архитектуре.</p>
+    <div class="apps-grid">
+      <div class="app-card">
+        <div class="app-tag">Физика</div>
+        <h3>Траектория брошенного тела</h3>
+        <p>Мяч брошен горизонтально с высоты 20 м. Высота описывается квадратной функцией времени.</p>
+        <div class="app-formula">h(t) = −4.9t² + 20</div>
+        <div class="app-result">⏱ Мяч упадёт через t ≈ 2.02 сек.<br>📏 Дальность ≈ 20.2 м (при v₀ = 10 м/с)</div>
+      </div>
+      <div class="app-card">
+        <div class="app-tag">Экономика</div>
+        <h3>Максимизация прибыли</h3>
+        <p>При цене x руб. спрос равен (200 − 2x) ед. Себестоимость — 30 руб/ед. Прибыль:</p>
+        <div class="app-formula">P(x) = −2x² + 260x − 6000</div>
+        <div class="app-result">💰 Оптимальная цена: x₀ = 65 руб.<br>📈 Максимальная прибыль: 2450 руб.</div>
+      </div>
+      <div class="app-card">
+        <div class="app-tag">Архитектура</div>
+        <h3>Форма арок и мостов</h3>
+        <p>Параболические арки используются в строительстве благодаря равномерному распределению нагрузки.</p>
+        <div class="app-formula">y = −0.5x² + 8</div>
+        <div class="app-result">🏛 Высота арки: 8 м<br>📐 Пролёт: 8 м (нули при x = ±4)</div>
+      </div>
+      <div class="app-card">
+        <div class="app-tag">Оптика</div>
+        <h3>Параболические зеркала</h3>
+        <p>Форма отражающей поверхности телескопов и антенн — парабола. Фокус — точка сборки лучей.</p>
+        <div class="app-formula">y = x² / (4f)</div>
+        <div class="app-result">🔭 f — фокусное расстояние<br>🛰 Используется в NASA и НАСА</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DISCRIMINANT -->
+<section id="discriminant">
+  <div class="container">
+    <div class="section-label">Анализ</div>
+    <div class="section-title">Дискриминант: три случая</div>
+    <p class="section-sub">D = b² − 4ac полностью определяет количество корней квадратного уравнения.</p>
+    <div class="disc-grid">
+      <div class="disc-card pos">
+        <div class="disc-badge">D &gt; 0</div>
+        <div class="disc-num">2</div>
+        <h3>Два различных корня</h3>
+        <p>Парабола пересекает ось x в двух точках.<br><br>Пример: x² − 5x + 6 = 0<br>D = 25 − 24 = 1<br>x₁ = 2, x₂ = 3</p>
+      </div>
+      <div class="disc-card zero">
+        <div class="disc-badge">D = 0</div>
+        <div class="disc-num">1</div>
+        <h3>Один корень (двойной)</h3>
+        <p>Парабола касается оси x в одной точке — в вершине.<br><br>Пример: x² − 4x + 4 = 0<br>D = 16 − 16 = 0<br>x = 2</p>
+      </div>
+      <div class="disc-card neg">
+        <div class="disc-badge">D &lt; 0</div>
+        <div class="disc-num">0</div>
+        <h3>Нет действительных корней</h3>
+        <p>Парабола не пересекает ось x.<br><br>Пример: x² + x + 1 = 0<br>D = 1 − 4 = −3 &lt; 0<br>Корней нет</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Математический проект «Квадратные функции» · 9–10 класс · 2025–2026</p>
+  <p style="margin-top:0.4rem"><strong>y = ax² + bx + c</strong> — язык, на котором природа описывает движение</p>
+</footer>
+
+<script>
+// ─── CANVAS GRAPH ────────────────────────────────────────────────────────────
+const canvas = document.getElementById('parabola');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+function toCanvasX(x, scale) { return W/2 + x * scale; }
+function toCanvasY(y, scale) { return H/2 - y * scale; }
+
+function drawGraph(a, b, c) {
+  const scale = 36;
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  ctx.fillStyle = '#E8F4F6';
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(10,124,140,0.12)';
+  ctx.lineWidth = 1;
+  for (let gx = -8; gx <= 8; gx++) {
+    const cx = toCanvasX(gx, scale);
+    ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
+  }
+  for (let gy = -6; gy <= 6; gy++) {
+    const cy = toCanvasY(gy, scale);
+    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = '#0A7C8C';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, H/2); ctx.lineTo(W, H/2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W/2, 0); ctx.lineTo(W/2, H); ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle = '#64748B'; ctx.font = '11px Arial'; ctx.textAlign = 'center';
+  for (let gx = -8; gx <= 8; gx += 2) {
+    if (gx === 0) continue;
+    ctx.fillText(gx, toCanvasX(gx, scale), H/2 + 15);
+  }
+  ctx.textAlign = 'right';
+  for (let gy = -6; gy <= 6; gy += 2) {
+    if (gy === 0) continue;
+    ctx.fillText(gy, W/2 - 6, toCanvasY(gy, scale) + 4);
+  }
+
+  // Arrow heads
+  ctx.fillStyle = '#0A7C8C';
+  function arrowH(x, y, dir) {
+    ctx.beginPath();
+    if (dir === 'right') { ctx.moveTo(x,y); ctx.lineTo(x-10,y-5); ctx.lineTo(x-10,y+5); }
+    if (dir === 'up')    { ctx.moveTo(x,y); ctx.lineTo(x-5,y+10); ctx.lineTo(x+5,y+10); }
+    ctx.fill();
+  }
+  arrowH(W-4, H/2, 'right');
+  arrowH(W/2, 4, 'up');
+  ctx.fillStyle='#0A7C8C'; ctx.font='bold 13px Arial'; ctx.textAlign='left';
+  ctx.fillText('x', W-14, H/2-8);
+  ctx.textAlign='center'; ctx.fillText('y', W/2+12, 16);
+
+  // Parabola
+  if (a === 0) {
+    // Draw horizontal line (degenerate)
+    const cy = toCanvasY(c, scale);
+    ctx.strokeStyle = '#F4A826'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+  } else {
+    ctx.strokeStyle = '#F4A826'; ctx.lineWidth = 3;
+    ctx.shadowColor = 'rgba(244,168,38,0.3)'; ctx.shadowBlur = 6;
+    ctx.beginPath();
+    let first = true;
+    for (let px = 0; px <= W; px++) {
+      const xVal = (px - W/2) / scale;
+      const yVal = a * xVal * xVal + b * xVal + c;
+      const py = toCanvasY(yVal, scale);
+      if (py < -50 || py > H+50) { first = true; continue; }
+      if (first) { ctx.moveTo(px, py); first = false; }
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Vertex dot
+    const vx = -b / (2*a);
+    const vy = a*vx*vx + b*vx + c;
+    const cvx = toCanvasX(vx, scale), cvy = toCanvasY(vy, scale);
+    if (cvx > 0 && cvx < W && cvy > 0 && cvy < H) {
+      ctx.fillStyle = '#0A7C8C'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cvx, cvy, 7, 0, 2*Math.PI);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0D1B2A'; ctx.font = 'bold 11px Arial';
+      ctx.textAlign = vx >= 0 ? 'left' : 'right';
+      const lx = vx >= 0 ? cvx + 10 : cvx - 10;
+      ctx.fillText(`V(${vx.toFixed(1)}, ${vy.toFixed(1)})`, lx, cvy - 10);
+    }
+
+    // Root markers
+    const D = b*b - 4*a*c;
+    if (D >= 0) {
+      const r1 = (-b + Math.sqrt(D)) / (2*a);
+      const r2 = (-b - Math.sqrt(D)) / (2*a);
+      [r1, r2].forEach(r => {
+        const cx2 = toCanvasX(r, scale);
+        if (cx2 > 0 && cx2 < W) {
+          ctx.fillStyle = '#e53935'; ctx.strokeStyle = '#fff';
+          ctx.beginPath(); ctx.arc(cx2, H/2, 5, 0, 2*Math.PI);
+          ctx.fill(); ctx.stroke();
+        }
+      });
+    }
+  }
+
+  // Axis of symmetry dashed
+  if (a !== 0) {
+    const vx = -b / (2*a);
+    const cvx = toCanvasX(vx, scale);
+    ctx.strokeStyle = 'rgba(10,124,140,0.4)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(cvx, 0); ctx.lineTo(cvx, H); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+function updateInfo(a, b, c) {
+  // Equation display
+  let eq = 'y = ';
+  if (a !== 0) eq += (a === 1 ? '' : a === -1 ? '−' : a) + 'x²';
+  if (b !== 0) eq += (b > 0 ? ' + ' : ' − ') + (Math.abs(b) === 1 ? '' : Math.abs(b)) + 'x';
+  if (c !== 0) eq += (c > 0 ? ' + ' : ' − ') + Math.abs(c);
+  if (a === 0 && b === 0) eq = 'y = ' + c;
+  document.getElementById('eq-display').textContent = eq;
+
+  if (a !== 0) {
+    const vx = -b / (2*a);
+    const vy = a*vx*vx + b*vx + c;
+    document.getElementById('vertex-display').textContent = `(${vx.toFixed(2)}, ${vy.toFixed(2)})`;
+    const D = b*b - 4*a*c;
+    document.getElementById('disc-display').textContent = `D = ${D.toFixed(2)}`;
+    if (D > 0) {
+      const r1 = ((-b + Math.sqrt(D))/(2*a)).toFixed(2);
+      const r2 = ((-b - Math.sqrt(D))/(2*a)).toFixed(2);
+      document.getElementById('roots-display').textContent = `2 корня: x₁=${r1}, x₂=${r2}`;
+    } else if (D === 0) {
+      document.getElementById('roots-display').textContent = `1 корень: x = ${vx.toFixed(2)}`;
+    } else {
+      document.getElementById('roots-display').textContent = `Нет вещественных корней`;
+    }
+  } else {
+    document.getElementById('vertex-display').textContent = '—';
+    document.getElementById('disc-display').textContent = '—';
+    document.getElementById('roots-display').textContent = a === 0 && b !== 0 ? `x = ${(-c/b).toFixed(2)}` : '—';
+  }
+}
+
+function redraw() {
+  const a = parseFloat(document.getElementById('sl-a').value);
+  const b = parseFloat(document.getElementById('sl-b').value);
+  const c = parseFloat(document.getElementById('sl-c').value);
+  document.getElementById('val-a').textContent = a;
+  document.getElementById('val-b').textContent = b;
+  document.getElementById('val-c').textContent = c;
+  drawGraph(a, b, c);
+  updateInfo(a, b, c);
+}
+
+['sl-a','sl-b','sl-c'].forEach(id => document.getElementById(id).addEventListener('input', redraw));
+redraw();
+</script>
+</body>
+</html>
